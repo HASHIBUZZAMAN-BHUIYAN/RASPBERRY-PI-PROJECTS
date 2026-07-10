@@ -1,0 +1,4 @@
+mfrc522>=0.0.7
+spidev>=3.6
+gpiozero>=2.0
+RPi.GPIO>=0.7.1

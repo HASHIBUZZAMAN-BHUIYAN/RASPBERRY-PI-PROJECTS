@@ -1,0 +1,4 @@
+adafruit-circuitpython-dht>=3.7
+adafruit-circuitpython-bmp280>=3.2
+adafruit-blinka>=8.0
+paho-mqtt>=2.0

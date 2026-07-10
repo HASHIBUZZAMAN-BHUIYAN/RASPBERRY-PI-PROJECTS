@@ -1,0 +1,3 @@
+adafruit-circuitpython-mpu6050>=1.2
+adafruit-blinka>=8.0
+gpiozero>=2.0

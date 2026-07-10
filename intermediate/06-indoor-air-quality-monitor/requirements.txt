@@ -1,0 +1,6 @@
+adafruit-circuitpython-dht>=3.7
+adafruit-circuitpython-mcp3xxx>=1.4
+adafruit-circuitpython-ssd1306>=2.12
+adafruit-blinka>=8.0
+Pillow>=10.0
+gpiozero>=2.0

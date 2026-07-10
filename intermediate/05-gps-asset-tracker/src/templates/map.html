@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>GPS Asset Tracker</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body, html { margin: 0; height: 100%; font-family: sans-serif; }
+    #map { height: 100%; }
+    #status { position: absolute; top: 10px; left: 50px; z-index: 1000;
+               background: white; padding: 6px 10px; border-radius: 6px;
+               box-shadow: 0 1px 4px rgba(0,0,0,0.3); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="status">Waiting for GPS fix...</div>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([0, 0], 2);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let marker = null;
+    let polyline = L.polyline([], { color: 'blue' }).addTo(map);
+    let hasCentered = false;
+
+    async function refresh() {
+      const res = await fetch('/api/position');
+      const data = await res.json();
+      const cur = data.current;
+
+      if (cur.lat !== null) {
+        const latlng = [cur.lat, cur.lon];
+        if (!marker) {
+          marker = L.marker(latlng).addTo(map);
+        } else {
+          marker.setLatLng(latlng);
+        }
+        if (!hasCentered) {
+          map.setView(latlng, 16);
+          hasCentered = true;
+        }
+        document.getElementById('status').innerText =
+          `Lat: ${cur.lat.toFixed(6)}, Lon: ${cur.lon.toFixed(6)} | ` +
+          `Alt: ${cur.altitude_m}m | Sats: ${cur.satellites} | ${cur.timestamp}`;
+      }
+
+      const trailLatLngs = data.trail.map(p => [p.lat, p.lon]);
+      polyline.setLatLngs(trailLatLngs);
+    }
+
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>

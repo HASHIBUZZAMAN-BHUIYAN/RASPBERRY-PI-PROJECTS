@@ -1,0 +1,5 @@
+opencv-python>=4.9
+numpy>=1.26
+picamera2>=0.3.18
+gpiozero>=2.0
+requests>=2.31

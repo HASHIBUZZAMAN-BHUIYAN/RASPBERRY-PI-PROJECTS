@@ -1,0 +1,4 @@
+adafruit-circuitpython-rfm9x>=2.1
+adafruit-blinka>=8.0
+paho-mqtt>=2.0
+gpiozero>=2.0

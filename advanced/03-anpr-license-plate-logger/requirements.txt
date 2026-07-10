@@ -1,0 +1,4 @@
+opencv-python>=4.9
+pytesseract>=0.3.10
+picamera2>=0.3.18
+gpiozero>=2.0

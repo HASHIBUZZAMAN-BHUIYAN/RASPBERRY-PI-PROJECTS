@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quality Inspection Line</title>
+<style>
+  body { font-family: sans-serif; background: #0e0e0e; color: #eee; padding: 1.5rem; }
+  #yield { font-size: 2rem; color: #9f9; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; margin-top: 1rem; }
+  .card { background: #1c1c1c; border-radius: 8px; padding: 0.5rem; }
+  .card img { width: 100%; border-radius: 4px; }
+  .card .meta { font-size: 0.75rem; color: #f88; margin-top: 0.3rem; }
+</style>
+</head>
+<body>
+<h1>CV Quality-Inspection Line</h1>
+<div id="yield">Loading...</div>
+<div id="breakdown"></div>
+<h2>Recent Rejects</h2>
+<div class="grid" id="rejects"></div>
+
+<script>
+async function loadStats() {
+  const res = await fetch('/api/stats');
+  const data = await res.json();
+  document.getElementById('yield').textContent =
+    `Yield: ${data.yield_rate_pct}% (${data.total_inspected} inspected)`;
+  document.getElementById('breakdown').textContent =
+    'Defect breakdown: ' + data.defect_breakdown.map(d => `${d.label}=${d.c}`).join(', ');
+}
+
+async function loadRejects() {
+  const res = await fetch('/api/rejects');
+  const rows = await res.json();
+  const grid = document.getElementById('rejects');
+  grid.innerHTML = '';
+  rows.forEach(r => {
+    const name = (r.image_path || '').split(/[\\/]/).pop();
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<img src="/rejects/${name}"><div class="meta">${r.label} (${(r.confidence*100).toFixed(0)}%)<br>${r.ts}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+loadStats();
+loadRejects();
+setInterval(loadStats, 5000);
+setInterval(loadRejects, 8000);
+</script>
+</body>
+</html>

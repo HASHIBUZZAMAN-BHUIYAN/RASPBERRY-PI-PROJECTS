@@ -1,0 +1,34 @@
+{
+  "title": "Home Energy Monitor",
+  "timezone": "browser",
+  "panels": [
+    {
+      "type": "gauge",
+      "title": "Total House Power (W)",
+      "targets": [
+        {
+          "query": "from(bucket: \"energy\") |> range(start: -5m) |> filter(fn: (r) => r._measurement == \"power_w\" and r._field == \"watts\") |> group() |> sum()"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Per-Circuit Power (24h)",
+      "targets": [
+        {
+          "query": "from(bucket: \"energy\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"power_w\" and r._field == \"watts\") |> group(columns: [\"circuit\"])"
+        }
+      ]
+    },
+    {
+      "type": "bargauge",
+      "title": "Per-Circuit Current (A) — Live",
+      "targets": [
+        {
+          "query": "from(bucket: \"energy\") |> range(start: -1m) |> filter(fn: (r) => r._measurement == \"power_w\" and r._field == \"amps\") |> group(columns: [\"circuit\"]) |> last()"
+        }
+      ]
+    }
+  ],
+  "note": "Import via Grafana > Dashboards > Import, select the InfluxDB (Flux) datasource pointed at the 'energy' bucket."
+}

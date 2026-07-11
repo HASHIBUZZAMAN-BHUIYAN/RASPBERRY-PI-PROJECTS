@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NVR — Event Review</title>
+<style>
+  body { font-family: sans-serif; background: #111; color: #eee; margin: 0; padding: 1.5rem; }
+  h1 { font-size: 1.3rem; }
+  #stats { margin-bottom: 1rem; color: #9cf; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+  .card { background: #1c1c1c; border-radius: 8px; padding: 0.5rem; }
+  .card img { width: 100%; border-radius: 4px; cursor: pointer; }
+  .card .meta { font-size: 0.8rem; color: #aaa; margin-top: 0.3rem; }
+  select { margin-right: 1rem; padding: 0.3rem; }
+</style>
+</head>
+<body>
+<h1>Multi-Camera NVR — Event Review</h1>
+<div id="stats">Loading stats...</div>
+<select id="cameraFilter"><option value="">All cameras</option></select>
+<div class="grid" id="eventGrid"></div>
+
+<script>
+async function loadStats() {
+  const res = await fetch('/api/stats');
+  const data = await res.json();
+  document.getElementById('stats').textContent =
+    `Storage used: ${data.storage_used_mb} MB | ` +
+    data.per_camera.map(c => `${c.camera}: ${c.event_count} events`).join(' | ');
+
+  const select = document.getElementById('cameraFilter');
+  data.per_camera.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.camera;
+    opt.textContent = c.camera;
+    select.appendChild(opt);
+  });
+}
+
+async function loadEvents() {
+  const camera = document.getElementById('cameraFilter').value;
+  const url = camera ? `/api/events?camera=${camera}` : '/api/events';
+  const res = await fetch(url);
+  const events = await res.json();
+  const grid = document.getElementById('eventGrid');
+  grid.innerHTML = '';
+  events.forEach(ev => {
+    const thumbName = ev.thumb_path.split(/[\\/]/).pop();
+    const clipName = ev.clip_path.split(/[\\/]/).pop();
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <img src="/clips/${thumbName}" onclick="playClip('${clipName}')">
+      <div class="meta">${ev.camera} — ${ev.started_at} (${ev.duration_sec.toFixed(1)}s)</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function playClip(name) {
+  window.open(`/clips/${name}`, '_blank');
+}
+
+document.getElementById('cameraFilter').addEventListener('change', loadEvents);
+loadStats();
+loadEvents();
+setInterval(loadEvents, 15000);
+</script>
+</body>
+</html>

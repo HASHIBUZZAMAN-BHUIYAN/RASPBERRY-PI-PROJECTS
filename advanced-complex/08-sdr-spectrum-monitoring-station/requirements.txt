@@ -1,0 +1,6 @@
+pyrtlsdr>=0.3.0
+numpy>=1.26.0
+Pillow>=10.2.0
+Flask>=3.0.0
+Flask-SocketIO>=5.3.6
+RPi.GPIO>=0.7.1

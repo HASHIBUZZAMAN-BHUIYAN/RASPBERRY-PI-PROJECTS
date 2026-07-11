@@ -1,0 +1,6 @@
+adafruit-circuitpython-dht>=4.0.0
+adafruit-circuitpython-bh1750>=1.1.0
+adafruit-circuitpython-mcp3xxx>=1.4.0
+RPi.GPIO>=0.7.1
+Flask>=3.0.0
+python-dotenv>=1.0.0

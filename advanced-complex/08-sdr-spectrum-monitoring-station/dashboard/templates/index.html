@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SDR Spectrum Monitor</title>
+<script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+<style>
+  body { font-family: sans-serif; background: #0a0a0a; color: #eee; padding: 1.5rem; }
+  #waterfall { width: 100%; max-width: 900px; image-rendering: pixelated; border: 1px solid #333; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { text-align: left; padding: 0.3rem 0.6rem; border-bottom: 1px solid #333; font-size: 0.85rem; }
+  th { color: #9cf; }
+</style>
+</head>
+<body>
+<h1>SDR Spectrum Monitoring Station</h1>
+<img id="waterfall" alt="waterfall">
+<h2>Recent Detections</h2>
+<table id="detTable">
+  <thead><tr><th>Time</th><th>Center Freq (MHz)</th><th>Detected Freq (MHz)</th><th>Peak (dB)</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+const socket = io();
+socket.on('waterfall_update', (data) => {
+  document.getElementById('waterfall').src = 'data:image/png;base64,' + data.image;
+});
+
+async function loadDetections() {
+  const res = await fetch('/api/detections');
+  const rows = await res.json();
+  const tbody = document.querySelector('#detTable tbody');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.ts}</td><td>${(r.center_freq_hz/1e6).toFixed(3)}</td>` +
+                   `<td>${(r.bin_freq_hz/1e6).toFixed(4)}</td><td>${r.peak_power_db.toFixed(1)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+loadDetections();
+setInterval(loadDetections, 5000);
+</script>
+</body>
+</html>

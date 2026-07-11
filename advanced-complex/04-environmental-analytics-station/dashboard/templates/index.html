@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Environmental Analytics Station</title>
+<style>
+  body { font-family: sans-serif; background: #0e0e0e; color: #eee; padding: 1.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+  .tile { background: #1c1c1c; border-radius: 8px; padding: 1rem; text-align: center; }
+  .tile .value { font-size: 1.6rem; font-weight: bold; color: #9cf; }
+  .tile .label { font-size: 0.8rem; color: #999; margin-top: 0.3rem; }
+  #alerts { margin-top: 1.5rem; color: #f88; }
+</style>
+</head>
+<body>
+<h1>Environmental Analytics Station</h1>
+<div class="grid" id="tiles"></div>
+<div id="alerts"></div>
+
+<script>
+async function loadLatest() {
+  const res = await fetch('/api/latest');
+  const data = await res.json();
+  const tiles = document.getElementById('tiles');
+  tiles.innerHTML = '';
+  Object.entries(data).forEach(([metric, info]) => {
+    const div = document.createElement('div');
+    div.className = 'tile';
+    div.innerHTML = `<div class="value">${info.value}</div><div class="label">${metric}</div>`;
+    tiles.appendChild(div);
+  });
+}
+
+async function loadAlerts() {
+  const res = await fetch('/api/alerts');
+  const rows = await res.json();
+  const div = document.getElementById('alerts');
+  if (rows.length === 0) { div.textContent = 'No active alerts.'; return; }
+  div.innerHTML = '<b>Recent alerts:</b><br>' +
+    rows.slice(0, 5).map(r => `${r.ts} — ${r.metric} = ${r.value} (threshold ${r.threshold})`).join('<br>');
+}
+
+loadLatest();
+loadAlerts();
+setInterval(loadLatest, 10000);
+setInterval(loadAlerts, 15000);
+</script>
+</body>
+</html>

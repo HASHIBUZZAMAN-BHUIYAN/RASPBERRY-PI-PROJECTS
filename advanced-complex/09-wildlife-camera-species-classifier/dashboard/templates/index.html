@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Wildlife Camera — Species Tally</title>
+<style>
+  body { font-family: sans-serif; background: #0e130e; color: #eee; padding: 1.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-top: 1rem; }
+  .card { background: #1c231c; border-radius: 8px; padding: 0.5rem; }
+  .card img { width: 100%; border-radius: 4px; }
+  .card .meta { font-size: 0.8rem; color: #9c9; margin-top: 0.3rem; }
+  .tally { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+  .tally .tile { background: #1c231c; padding: 0.8rem 1.2rem; border-radius: 8px; }
+  .tally .count { font-size: 1.4rem; font-weight: bold; color: #9f9; }
+</style>
+</head>
+<body>
+<h1>Wildlife Camera — Species Tally</h1>
+<div class="tally" id="tally"></div>
+<h2>Recent Sightings</h2>
+<div class="grid" id="sightings"></div>
+
+<script>
+async function loadTally() {
+  const res = await fetch('/api/tally');
+  const rows = await res.json();
+  const div = document.getElementById('tally');
+  div.innerHTML = '';
+  rows.forEach(r => {
+    div.innerHTML += `<div class="tile"><div class="count">${r.c}</div><div>${r.species}</div></div>`;
+  });
+}
+
+async function loadSightings() {
+  const res = await fetch('/api/sightings');
+  const rows = await res.json();
+  const grid = document.getElementById('sightings');
+  grid.innerHTML = '';
+  rows.forEach(r => {
+    const name = (r.image_path || '').split(/[\\/]/).pop();
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<img src="/sightings/${name}"><div class="meta">${r.species} (${(r.confidence*100).toFixed(0)}%) ${r.night_mode ? '🌙' : '☀️'}<br>${r.ts}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+loadTally();
+loadSightings();
+setInterval(loadTally, 10000);
+setInterval(loadSightings, 10000);
+</script>
+</body>
+</html>

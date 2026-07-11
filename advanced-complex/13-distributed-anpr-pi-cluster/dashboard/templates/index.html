@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Distributed ANPR Cluster</title>
+<style>
+  body { font-family: sans-serif; background: #0e0e0e; color: #eee; padding: 1.5rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid #333; font-size: 0.85rem; }
+  th { color: #9cf; }
+  .granted { color: #9f9; }
+  .denied_not_on_allowlist { color: #fc9; }
+  .invalid_format { color: #888; }
+  #workers { margin-top: 1rem; display: flex; gap: 1rem; }
+  .worker-tile { background: #1c1c1c; padding: 0.6rem 1rem; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>Distributed ANPR Pi Cluster</h1>
+<div id="workers"></div>
+<table id="logTable">
+  <thead><tr><th>Time</th><th>Raw OCR</th><th>Plate</th><th>Worker</th><th>Action</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+async function loadWorkers() {
+  const res = await fetch('/api/workers');
+  const data = await res.json();
+  const div = document.getElementById('workers');
+  div.innerHTML = Object.entries(data).map(([w, c]) =>
+    `<div class="worker-tile">${w}: ${c} jobs</div>`).join('');
+}
+
+async function loadLog() {
+  const res = await fetch('/api/log');
+  const rows = await res.json();
+  const tbody = document.querySelector('#logTable tbody');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.ts}</td><td>${r.raw_text || ''}</td><td>${r.plate || ''}</td>` +
+                   `<td>${r.worker_id || ''}</td><td class="${r.action}">${r.action}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+loadWorkers();
+loadLog();
+setInterval(loadWorkers, 5000);
+setInterval(loadLog, 4000);
+</script>
+</body>
+</html>

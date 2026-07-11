@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Irrigation Controller</title>
+<style>
+  body { font-family: sans-serif; background: #0e130e; color: #eee; padding: 1.5rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid #333; font-size: 0.85rem; }
+  th { color: #9cf; }
+  .watered { color: #9f9; }
+  .skipped { color: #999; }
+</style>
+</head>
+<body>
+<h1>Multi-Zone Irrigation Controller</h1>
+<h2>Recent Moisture Readings</h2>
+<table id="moistureTable">
+  <thead><tr><th>Time</th><th>Zone</th><th>Moisture %</th></tr></thead>
+  <tbody></tbody>
+</table>
+<h2>Watering Log</h2>
+<table id="logTable">
+  <thead><tr><th>Time</th><th>Zone</th><th>Action</th><th>Reason</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+async function loadMoisture() {
+  const res = await fetch('/api/moisture');
+  const rows = await res.json();
+  const tbody = document.querySelector('#moistureTable tbody');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    tbody.innerHTML += `<tr><td>${r.ts}</td><td>${r.zone}</td><td>${r.moisture_pct}</td></tr>`;
+  });
+}
+
+async function loadLog() {
+  const res = await fetch('/api/log');
+  const rows = await res.json();
+  const tbody = document.querySelector('#logTable tbody');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    tbody.innerHTML += `<tr><td>${r.ts}</td><td>${r.zone}</td><td class="${r.action}">${r.action}</td><td>${r.reason || ''}</td></tr>`;
+  });
+}
+
+loadMoisture();
+loadLog();
+setInterval(loadMoisture, 15000);
+setInterval(loadLog, 15000);
+</script>
+</body>
+</html>

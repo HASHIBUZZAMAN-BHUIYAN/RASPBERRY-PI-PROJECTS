@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Perimeter Security Mesh</title>
+<style>
+  body { font-family: sans-serif; background: #120e0e; color: #eee; padding: 1.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+  .card { background: #231c1c; border-radius: 8px; padding: 0.5rem; }
+  .card img { width: 100%; border-radius: 4px; }
+  .card .meta { font-size: 0.8rem; margin-top: 0.3rem; }
+  .confirmed { color: #f66; font-weight: bold; }
+  .raw { color: #999; }
+</style>
+</head>
+<body>
+<h1>Perimeter Security Mesh — Event Timeline</h1>
+<div class="grid" id="events"></div>
+
+<script>
+async function loadEvents() {
+  const res = await fetch('/api/events');
+  const rows = await res.json();
+  const grid = document.getElementById('events');
+  grid.innerHTML = '';
+  rows.forEach(r => {
+    const name = (r.snapshot_path || '').split(/[\\/]/).pop();
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `${name ? `<img src="/snapshots/${name}">` : ''}
+      <div class="meta ${r.kind}">${r.node_id} — ${r.kind}<br>${r.ts}</div>`;
+    grid.appendChild(card);
+  });
+}
+loadEvents();
+setInterval(loadEvents, 5000);
+</script>
+</body>
+</html>

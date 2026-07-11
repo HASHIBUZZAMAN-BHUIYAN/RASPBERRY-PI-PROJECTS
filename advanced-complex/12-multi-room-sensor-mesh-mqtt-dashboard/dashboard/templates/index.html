@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multi-Room Sensor Mesh</title>
+<style>
+  body { font-family: sans-serif; background: #0e0e0e; color: #eee; padding: 1.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+  .tile { background: #1c1c1c; border-radius: 8px; padding: 1rem; }
+  .tile h3 { margin: 0 0 0.5rem 0; color: #9cf; }
+  .tile .row { font-size: 0.9rem; color: #ccc; }
+  #alerts { margin-top: 1.5rem; color: #f88; }
+</style>
+</head>
+<body>
+<h1>Multi-Room Sensor Mesh</h1>
+<div class="grid" id="rooms"></div>
+<div id="alerts"></div>
+
+<script>
+async function loadLatest() {
+  const res = await fetch('/api/latest');
+  const data = await res.json();
+  const grid = document.getElementById('rooms');
+  grid.innerHTML = '';
+  Object.entries(data).forEach(([room, r]) => {
+    grid.innerHTML += `<div class="tile"><h3>${room}</h3>
+      <div class="row">Temp: ${r.temp_c ?? '-'} C</div>
+      <div class="row">Humidity: ${r.humidity_pct ?? '-'}%</div>
+      <div class="row">Motion: ${r.motion ? 'yes' : 'no'}</div>
+      <div class="row">Last: ${r.ts}</div></div>`;
+  });
+}
+
+async function loadAlerts() {
+  const res = await fetch('/api/alerts');
+  const rows = await res.json();
+  const div = document.getElementById('alerts');
+  div.innerHTML = rows.length
+    ? '<b>Recent alerts:</b><br>' + rows.slice(0, 8).map(a => `${a.ts} — ${a.room}: ${a.kind} (${a.detail})`).join('<br>')
+    : 'No active alerts.';
+}
+
+loadLatest();
+loadAlerts();
+setInterval(loadLatest, 10000);
+setInterval(loadAlerts, 15000);
+</script>
+</body>
+</html>

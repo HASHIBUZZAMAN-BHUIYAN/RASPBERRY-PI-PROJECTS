@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Predictive Maintenance Monitor</title>
+<style>
+  body { font-family: sans-serif; background: #0e0e0e; color: #eee; padding: 1.5rem; }
+  #score { font-size: 2.5rem; margin: 1rem 0; }
+  .healthy { color: #9f9; }
+  .warning { color: #fc9; }
+  .critical { color: #f66; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid #333; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>Predictive Maintenance Monitor</h1>
+<div id="score">Loading...</div>
+<table id="historyTable">
+  <thead><tr><th>Time</th><th>Health Score</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+function scoreClass(score) {
+  if (score > 70) return 'healthy';
+  if (score > 40) return 'warning';
+  return 'critical';
+}
+
+async function loadCurrent() {
+  const res = await fetch('/api/v1/health-score/current');
+  const data = await res.json();
+  const div = document.getElementById('score');
+  if (data.health_score === null) { div.textContent = 'No data yet.'; return; }
+  div.className = scoreClass(data.health_score);
+  div.textContent = `Health Score: ${data.health_score.toFixed(0)} / 100`;
+}
+
+async function loadHistory() {
+  const res = await fetch('/api/v1/health-score/history');
+  const rows = await res.json();
+  const tbody = document.querySelector('#historyTable tbody');
+  tbody.innerHTML = '';
+  rows.slice(-30).reverse().forEach(r => {
+    tbody.innerHTML += `<tr><td>${r.ts}</td><td class="${scoreClass(r.health_score)}">${r.health_score.toFixed(0)}</td></tr>`;
+  });
+}
+
+loadCurrent();
+loadHistory();
+setInterval(loadCurrent, 10000);
+setInterval(loadHistory, 30000);
+</script>
+</body>
+</html>

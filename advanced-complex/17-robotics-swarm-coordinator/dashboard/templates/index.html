@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Robotics Swarm Coordinator</title>
+<style>
+  body { font-family: sans-serif; background: #0e0e0e; color: #eee; padding: 1.5rem; }
+  #map { position: relative; width: 500px; height: 500px; background: #1c1c1c; border: 1px solid #333; margin-top: 1rem; }
+  .rover-dot { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #9cf; transform: translate(-50%, -50%); }
+  .rover-label { position: absolute; font-size: 0.7rem; transform: translate(-50%, -150%); white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { text-align: left; padding: 0.3rem 0.6rem; border-bottom: 1px solid #333; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>Robotics Swarm Coordinator</h1>
+<div id="map"></div>
+<table id="fleetTable">
+  <thead><tr><th>Rover</th><th>X</th><th>Y</th><th>Battery</th><th>Status</th><th>Last Seen</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+const SCALE = 60;  // pixels per meter
+const ORIGIN = 250; // center of the 500px map
+
+async function loadFleet() {
+  const res = await fetch('/api/fleet');
+  const fleet = await res.json();
+  const map = document.getElementById('map');
+  map.innerHTML = '';
+  const tbody = document.querySelector('#fleetTable tbody');
+  tbody.innerHTML = '';
+
+  Object.entries(fleet).forEach(([roverId, info]) => {
+    const px = ORIGIN + (info.x || 0) * SCALE;
+    const py = ORIGIN - (info.y || 0) * SCALE;
+
+    const dot = document.createElement('div');
+    dot.className = 'rover-dot';
+    dot.style.left = px + 'px';
+    dot.style.top = py + 'px';
+    map.appendChild(dot);
+
+    const label = document.createElement('div');
+    label.className = 'rover-label';
+    label.style.left = px + 'px';
+    label.style.top = py + 'px';
+    label.textContent = roverId;
+    map.appendChild(label);
+
+    tbody.innerHTML += `<tr><td>${roverId}</td><td>${(info.x||0).toFixed(1)}</td><td>${(info.y||0).toFixed(1)}</td>` +
+                        `<td>${info.battery_pct ?? '-'}%</td><td>${info.status}</td><td>${info.last_seen}</td></tr>`;
+  });
+}
+
+loadFleet();
+setInterval(loadFleet, 3000);
+</script>
+</body>
+</html>

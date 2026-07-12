@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vibration Monitoring Network</title>
+<style>
+  body { font-family: sans-serif; background: #0e0e12; color: #eee; padding: 1.5rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid #333; font-size: 0.85rem; }
+  th { color: #9cf; }
+  #alerts { color: #f88; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<h1>Structural Vibration Monitoring Network</h1>
+<div id="alerts"></div>
+<table id="readingTable">
+  <thead><tr><th>Time</th><th>Node</th><th>Dominant Freq (Hz)</th><th>Peak Magnitude</th><th>RMS Energy</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+async function loadReadings() {
+  const res = await fetch('/api/readings');
+  const rows = await res.json();
+  const tbody = document.querySelector('#readingTable tbody');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    tbody.innerHTML += `<tr><td>${r.ts}</td><td>${r.node_id}</td><td>${(r.dominant_freq_hz||0).toFixed(2)}</td>` +
+                        `<td>${(r.peak_magnitude||0).toFixed(2)}</td><td>${(r.rms_energy||0).toFixed(3)}</td></tr>`;
+  });
+}
+
+async function loadAlerts() {
+  const res = await fetch('/api/alerts');
+  const rows = await res.json();
+  const div = document.getElementById('alerts');
+  div.innerHTML = rows.length
+    ? '<b>Recent alerts:</b><br>' + rows.slice(0, 8).map(a => `${a.ts} — ${a.node_id}: ${a.feature}=${a.value.toFixed(2)} (z=${a.z_score.toFixed(1)})`).join('<br>')
+    : 'No active alerts.';
+}
+
+loadReadings();
+loadAlerts();
+setInterval(loadReadings, 8000);
+setInterval(loadAlerts, 10000);
+</script>
+</body>
+</html>

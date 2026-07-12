@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Network Security Monitoring Mesh</title>
+<style>
+  body { font-family: sans-serif; background: #120e0e; color: #eee; padding: 1.5rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid #333; font-size: 0.85rem; }
+  th { color: #9cf; }
+  .escalated { color: #f66; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Network Security Monitoring Mesh</h1>
+<table id="findingsTable">
+  <thead><tr><th>Time</th><th>Segment</th><th>Source IP</th><th>Kind</th><th>Detail</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+async function loadFindings() {
+  const res = await fetch('/api/findings');
+  const rows = await res.json();
+  const tbody = document.querySelector('#findingsTable tbody');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    if (r.escalated) tr.className = 'escalated';
+    tr.innerHTML = `<td>${r.ts}</td><td>${r.segment}</td><td>${r.source_ip || ''}</td><td>${r.kind}</td><td>${r.detail || ''}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+loadFindings();
+setInterval(loadFindings, 5000);
+</script>
+</body>
+</html>

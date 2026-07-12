@@ -1,0 +1,4 @@
+paho-mqtt>=1.6.1
+scapy>=2.5.0
+Flask>=3.0.0
+python-dotenv>=1.0.0

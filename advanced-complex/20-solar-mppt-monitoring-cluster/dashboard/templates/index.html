@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Solar MPPT Monitoring Cluster</title>
+<style>
+  body { font-family: sans-serif; background: #0e130e; color: #eee; padding: 1.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+  .tile { background: #1c231c; border-radius: 8px; padding: 1rem; text-align: center; }
+  .tile .value { font-size: 1.6rem; font-weight: bold; color: #9f9; }
+  .tile .label { font-size: 0.8rem; color: #999; margin-top: 0.3rem; }
+  #total { font-size: 1.2rem; margin: 1rem 0; color: #9cf; }
+</style>
+</head>
+<body>
+<h1>Solar MPPT Monitoring Cluster</h1>
+<div id="total">Loading...</div>
+<div class="grid" id="strings"></div>
+
+<script>
+async function loadLatest() {
+  const res = await fetch('/api/latest');
+  const data = await res.json();
+  const grid = document.getElementById('strings');
+  grid.innerHTML = '';
+  let total = 0;
+  Object.entries(data).forEach(([stringId, watts]) => {
+    total += watts;
+    grid.innerHTML += `<div class="tile"><div class="value">${watts.toFixed(0)} W</div><div class="label">${stringId}</div></div>`;
+  });
+  document.getElementById('total').textContent = `Total system output: ${total.toFixed(0)} W`;
+}
+loadLatest();
+setInterval(loadLatest, 10000);
+</script>
+</body>
+</html>

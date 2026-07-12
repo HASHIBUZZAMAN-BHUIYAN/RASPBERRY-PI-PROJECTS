@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Building Occupancy Analytics</title>
+<style>
+  body { font-family: sans-serif; background: #0e0e0e; color: #eee; padding: 1.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+  .tile { border-radius: 8px; padding: 1.2rem; text-align: center; background: #1c1c1c; }
+  .tile .value { font-size: 1.8rem; font-weight: bold; }
+  .tile .label { font-size: 0.8rem; color: #999; margin-top: 0.3rem; }
+</style>
+</head>
+<body>
+<h1>Building Occupancy Analytics Platform</h1>
+<div class="grid" id="zones"></div>
+
+<script>
+function heatColor(count) {
+  const intensity = Math.min(count / 15, 1);
+  const r = Math.round(40 + intensity * 180);
+  const g = Math.round(160 - intensity * 120);
+  return `rgb(${r},${g},80)`;
+}
+
+async function loadCurrent() {
+  const res = await fetch('/api/current');
+  const data = await res.json();
+  const grid = document.getElementById('zones');
+  grid.innerHTML = '';
+  Object.entries(data).forEach(([zone, count]) => {
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.style.background = heatColor(count);
+    tile.innerHTML = `<div class="value">${count}</div><div class="label">${zone}</div>`;
+    grid.appendChild(tile);
+  });
+}
+loadCurrent();
+setInterval(loadCurrent, 10000);
+</script>
+</body>
+</html>

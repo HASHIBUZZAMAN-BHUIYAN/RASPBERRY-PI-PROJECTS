@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Distributed Sensor Hub</title>
+<style>
+  body { font-family: sans-serif; background: #0e0e0e; color: #eee; padding: 1.5rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid #333; font-size: 0.85rem; }
+  th { color: #9cf; }
+</style>
+</head>
+<body>
+<h1>Distributed Sensor Hub</h1>
+<p>Live readings from the ESP32 node (direct REST) and Arduino node (via serial bridge).</p>
+<table id="readingTable">
+  <thead><tr><th>Time</th><th>Node</th><th>Sensor</th><th>Value</th><th>Unit</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+async function loadRecent() {
+  const res = await fetch('/api/recent');
+  const rows = await res.json();
+  const tbody = document.querySelector('#readingTable tbody');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    tbody.innerHTML += `<tr><td>${r.ts}</td><td>${r.node_id}</td><td>${r.sensor_type}</td><td>${r.value}</td><td>${r.unit}</td></tr>`;
+  });
+}
+loadRecent();
+setInterval(loadRecent, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HVAC Zone Balancer</title>
+<style>
+  body { font-family: sans-serif; background: #0e0e14; color: #eee; padding: 1.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+  .tile { background: #1c1c24; border-radius: 8px; padding: 1rem; }
+  .tile h3 { margin: 0 0 0.5rem 0; color: #9cf; }
+  #equipLog { margin-top: 1.5rem; font-size: 0.85rem; color: #9f9; }
+</style>
+</head>
+<body>
+<h1>Multi-Zone HVAC Balancer</h1>
+<div class="grid" id="zones"></div>
+<h2>Equipment Log</h2>
+<div id="equipLog"></div>
+
+<script>
+async function loadZones() {
+  const res = await fetch('/api/zones');
+  const data = await res.json();
+  const grid = document.getElementById('zones');
+  grid.innerHTML = '';
+  Object.entries(data).forEach(([zone, r]) => {
+    grid.innerHTML += `<div class="tile"><h3>${zone}</h3>
+      <div>Temp: ${r.temp_c} C (target ${r.setpoint_c} C)</div>
+      <div>Damper: ${r.damper_duty.toFixed(0)}%</div></div>`;
+  });
+}
+
+async function loadEquipLog() {
+  const res = await fetch('/api/equipment-log');
+  const rows = await res.json();
+  document.getElementById('equipLog').innerHTML =
+    rows.map(r => `${r.ts} — ${r.action.toUpperCase()} (${r.reason})`).join('<br>');
+}
+
+loadZones();
+loadEquipLog();
+setInterval(loadZones, 10000);
+setInterval(loadEquipLog, 15000);
+</script>
+</body>
+</html>

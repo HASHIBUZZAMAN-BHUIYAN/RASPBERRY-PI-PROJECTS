@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aquaponics Water Quality Controller</title>
+<style>
+  body { font-family: sans-serif; background: #0e130e; color: #eee; padding: 1.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+  .tile { background: #1c231c; border-radius: 8px; padding: 1rem; text-align: center; }
+  .tile .value { font-size: 1.6rem; font-weight: bold; color: #9f9; }
+  .tile .label { font-size: 0.8rem; color: #999; margin-top: 0.3rem; }
+  #log { margin-top: 1.5rem; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>Aquaponics Water Quality Controller</h1>
+<div class="grid" id="current"></div>
+<h2>Dosing / Aeration Log</h2>
+<div id="log"></div>
+
+<script>
+async function loadCurrent() {
+  const res = await fetch('/api/v1/water-quality/current');
+  const r = await res.json();
+  const grid = document.getElementById('current');
+  if (!r.ts) { grid.innerHTML = 'No data yet.'; return; }
+  grid.innerHTML = `
+    <div class="tile"><div class="value">${r.ph}</div><div class="label">pH</div></div>
+    <div class="tile"><div class="value">${r.do_mgl}</div><div class="label">DO (mg/L)</div></div>
+    <div class="tile"><div class="value">${r.tds_ppm}</div><div class="label">TDS (ppm)</div></div>
+    <div class="tile"><div class="value">${r.temp_c}</div><div class="label">Temp (C)</div></div>`;
+}
+
+async function loadLog() {
+  const res = await fetch('/api/v1/dosing-log');
+  const rows = await res.json();
+  document.getElementById('log').innerHTML =
+    rows.map(a => `${a.ts} — ${a.action} (${a.reason || ''})`).join('<br>');
+}
+
+loadCurrent();
+loadLog();
+setInterval(loadCurrent, 10000);
+setInterval(loadLog, 15000);
+</script>
+</body>
+</html>
